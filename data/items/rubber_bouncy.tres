@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"rubber_bouncy"
+display_name = "Gomma Rimbalzante"
+shape_kind = 0
+size = Vector3(1, 1, 1)
+mass_kg = 6.0
+friction = 0.95
+bounce = 0.80
+impact_damping = 0.0
+albedo_color = Color(0.9, 0.38, 0.24, 1)
+roughness = 0.88
+metallic = 0.0
+opacity = 1.0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"ice_slab"
+display_name = "Lastra di Ghiaccio"
+shape_kind = 0
+size = Vector3(1.5, 0.42, 1.5)
+mass_kg = 10.0
+base_temp_c = -18.0
+thermal_conductivity = 0.65
+heat_output_w = -120.0
+friction = 0.04
+bounce = 0.04
+impact_damping = 0.0
+albedo_color = Color(0.48, 0.82, 0.98, 1)
+roughness = 0.12
+metallic = 0.0
+opacity = 0.76

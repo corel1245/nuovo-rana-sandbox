@@ -1,0 +1,310 @@
+[gd_scene load_steps=45 format=3]
+
+[ext_resource type="Script" path="res://src/world/test_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://src/world/world_registry.gd" id="2_registry"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player_scene"]
+[ext_resource type="Script" path="res://src/player/grab_visuals.gd" id="4_grab_visuals"]
+[ext_resource type="PackedScene" path="res://scenes/ui/minimal_hud.tscn" id="5_hud_scene"]
+[ext_resource type="Script" path="res://src/world/part_marker.gd" id="6_part_marker"]
+[ext_resource type="Resource" path="res://data/bonds/glue.tres" id="7_glue"]
+[ext_resource type="Resource" path="res://data/bonds/nail.tres" id="8_nail"]
+[ext_resource type="Resource" path="res://data/items/wood_plank.tres" id="9_wood_plank"]
+[ext_resource type="Resource" path="res://data/items/ice_slab.tres" id="10_ice_slab"]
+[ext_resource type="Resource" path="res://data/items/iron_block.tres" id="11_iron_block"]
+[ext_resource type="Resource" path="res://data/items/rubber_bouncy.tres" id="12_rubber_bouncy"]
+[ext_resource type="Resource" path="res://data/items/rubber_damped.tres" id="13_rubber_damped"]
+[ext_resource type="Resource" path="res://data/items/lead_monolith.tres" id="14_lead_monolith"]
+[ext_resource type="Resource" path="res://data/items/sled_ice.tres" id="15_sled_ice"]
+[ext_resource type="Resource" path="res://data/items/sled_rubber.tres" id="16_sled_rubber"]
+[ext_resource type="Script" path="res://src/systems/wire_system.gd" id="17_wire_system"]
+[ext_resource type="Script" path="res://src/systems/physics_tick_manager.gd" id="18_tick_manager"]
+[ext_resource type="Script" path="res://src/systems/quest_zone.gd" id="19_quest_zone"]
+[ext_resource type="Resource" path="res://data/items/brazier_fire.tres" id="20_brazier_fire"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="21_battery"]
+[ext_resource type="Resource" path="res://data/items/power_switch.tres" id="22_power_switch"]
+[ext_resource type="Resource" path="res://data/items/fan_unit.tres" id="23_fan_unit"]
+[ext_resource type="Resource" path="res://data/items/cargo_crate.tres" id="24_cargo_crate"]
+[ext_resource type="Script" path="res://src/world/bond_visuals.gd" id="25_bond_visuals"]
+[ext_resource type="Resource" path="res://data/items/thermal_switch.tres" id="26_thermal_switch"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(48, 1, 48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(48, 1, 48)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.32, 0.45, 0.42, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ramp"]
+size = Vector3(6, 0.5, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ramp"]
+size = Vector3(6, 0.5, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ramp"]
+albedo_color = Color(0.58, 0.48, 0.36, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_platform"]
+size = Vector3(6, 2.8, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform"]
+size = Vector3(6, 2.8, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_platform"]
+albedo_color = Color(0.45, 0.42, 0.48, 1)
+roughness = 0.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(10, 3, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(10, 3, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.46, 0.42, 0.48, 1)
+roughness = 0.85
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 3
+ambient_light_energy = 0.65
+tonemap_mode = 3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_quest"]
+size = Vector3(4, 2.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_questpad"]
+size = Vector3(4, 0.08, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_questpad"]
+transparency = 1
+albedo_color = Color(0.18, 0.9, 0.4, 0.32)
+roughness = 0.6
+
+[node name="TestArena" type="Node3D" node_paths=PackedStringArray("registry", "player", "grab_controller", "grab_visuals", "hud", "props", "sled_setup", "wire_system", "quest_zone")]
+script = ExtResource("1_arena")
+registry = NodePath("WorldRegistry")
+player = NodePath("Player")
+grab_controller = NodePath("Player/GrabController")
+grab_visuals = NodePath("GrabVisuals")
+hud = NodePath("MinimalHud")
+props = NodePath("Props")
+sled_setup = NodePath("SledSetup")
+wire_system = NodePath("WireSystem")
+quest_zone = NodePath("QuestZone")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="StaticArena" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="StaticArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 1
+collision_mask = 14
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticArena/Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticArena/Floor"]
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_floor")
+
+[node name="Ramp" type="StaticBody3D" parent="StaticArena"]
+transform = Transform3D(1, 0, 0, 0, 0.961262, -0.275637, 0, 0.275637, 0.961262, -9.5, 1.35, -3.5)
+collision_layer = 1
+collision_mask = 14
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticArena/Ramp"]
+shape = SubResource("BoxShape3D_ramp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticArena/Ramp"]
+mesh = SubResource("BoxMesh_ramp")
+surface_material_override/0 = SubResource("StandardMaterial3D_ramp")
+
+[node name="Platform" type="StaticBody3D" parent="StaticArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.4, -10.8)
+collision_layer = 1
+collision_mask = 14
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticArena/Platform"]
+shape = SubResource("BoxShape3D_platform")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticArena/Platform"]
+mesh = SubResource("BoxMesh_platform")
+surface_material_override/0 = SubResource("StandardMaterial3D_platform")
+
+[node name="Wall" type="StaticBody3D" parent="StaticArena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.5, -10)
+collision_layer = 1
+collision_mask = 14
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticArena/Wall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticArena/Wall"]
+mesh = SubResource("BoxMesh_wall")
+surface_material_override/0 = SubResource("StandardMaterial3D_wall")
+
+[node name="WorldRegistry" type="Node3D" parent="."]
+script = ExtResource("2_registry")
+glue_def = ExtResource("7_glue")
+nail_def = ExtResource("8_nail")
+
+[node name="BondVisuals" type="Node3D" parent="." node_paths=PackedStringArray("registry")]
+script = ExtResource("25_bond_visuals")
+registry = NodePath("../WorldRegistry")
+
+[node name="WireSystem" type="Node3D" parent="." node_paths=PackedStringArray("registry")]
+script = ExtResource("17_wire_system")
+registry = NodePath("../WorldRegistry")
+
+[node name="PhysicsTickManager" type="Node" parent="." node_paths=PackedStringArray("registry", "wire_system", "player")]
+script = ExtResource("18_tick_manager")
+registry = NodePath("../WorldRegistry")
+wire_system = NodePath("../WireSystem")
+player = NodePath("../Player")
+
+[node name="QuestZone" type="Area3D" parent="." node_paths=PackedStringArray("zone_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1, 5.2)
+script = ExtResource("19_quest_zone")
+zone_mesh = NodePath("ZoneMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="QuestZone"]
+shape = SubResource("BoxShape3D_quest")
+
+[node name="ZoneMesh" type="MeshInstance3D" parent="QuestZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.96, 0)
+mesh = SubResource("BoxMesh_questpad")
+material_override = SubResource("StandardMaterial3D_questpad")
+
+[node name="Player" parent="." instance=ExtResource("3_player_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 9.5)
+
+[node name="GrabVisuals" type="Node3D" parent="."]
+script = ExtResource("4_grab_visuals")
+
+[node name="MinimalHud" parent="." instance=ExtResource("5_hud_scene")]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="WoodPlank1" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.4, 2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("9_wood_plank")
+
+[node name="WoodPlank2" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("9_wood_plank")
+
+[node name="WoodPlank3" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.4, 2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("9_wood_plank")
+
+[node name="IceSlab1" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.4, 1.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("10_ice_slab")
+
+[node name="IceSlab2" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.4, -2.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("10_ice_slab")
+
+[node name="IronBlock1" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.8, -4.5)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("11_iron_block")
+
+[node name="IronBlock2" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.8, -4.5)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("11_iron_block")
+
+[node name="RubberBouncy1" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.2, 1.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("12_rubber_bouncy")
+
+[node name="RubberBouncy2" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, -1)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("12_rubber_bouncy")
+
+[node name="RubberDamped1" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.2, 1.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("13_rubber_damped")
+
+[node name="RubberDamped2" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3, -1)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("13_rubber_damped")
+
+[node name="LeadMonolith" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 1.2, 2.5)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("14_lead_monolith")
+
+[node name="BrazierFire" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 5.5)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("20_brazier_fire")
+
+[node name="Battery" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.5, 7.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("21_battery")
+
+[node name="PowerSwitch" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.3, 7.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("22_power_switch")
+
+[node name="ThermalSwitch" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.35, 6.4)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("26_thermal_switch")
+
+[node name="FanUnit" type="Marker3D" parent="Props"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.8, 0.65, 5.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("23_fan_unit")
+
+[node name="CargoCrate" type="Marker3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.55, 5.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("24_cargo_crate")
+
+[node name="SledSetup" type="Node3D" parent="."]
+
+[node name="SledBase" type="Marker3D" parent="SledSetup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1, -4.2)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("9_wood_plank")
+
+[node name="SledFrontPad" type="Marker3D" parent="SledSetup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.72, -5)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("15_sled_ice")
+
+[node name="SledRearPad" type="Marker3D" parent="SledSetup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.72, -3.4)
+script = ExtResource("6_part_marker")
+item_data = ExtResource("16_sled_rubber")

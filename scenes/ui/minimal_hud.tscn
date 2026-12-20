@@ -1,0 +1,86 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/minimal_hud.gd" id="1_hud"]
+
+[node name="MinimalHud" type="CanvasLayer" node_paths=PackedStringArray("top_label", "prompt_label", "charge_bar", "quest_label")]
+script = ExtResource("1_hud")
+top_label = NodePath("Root/TopLabel")
+prompt_label = NodePath("Root/PromptLabel")
+charge_bar = NodePath("Root/ChargeBar")
+quest_label = NodePath("Root/QuestLabel")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLabel" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 216.0
+offset_bottom = 35.0
+mouse_filter = 2
+
+[node name="QuestLabel" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -536.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+horizontal_alignment = 2
+autowrap_mode = 2
+
+[node name="Reticle" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.5
+offset_top = -2.5
+offset_right = 2.5
+offset_bottom = 2.5
+mouse_filter = 2
+color = Color(1, 1, 1, 0.9)
+
+[node name="ChargeBar" type="ProgressBar" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -78.0
+offset_right = 90.0
+offset_bottom = -66.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
+
+[node name="PromptLabel" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+horizontal_alignment = 1

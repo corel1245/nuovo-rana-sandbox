@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BondDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/bond_def.gd" id="1_bond"]
+
+[resource]
+script = ExtResource("1_bond")
+bond_id = &"glue"
+display_name = "Colla"
+kind = 0
+rigid_weld = true
+max_linear_impulse = 175.0
+max_torque_impulse = 160.0
+melt_temp_c = 85.0
+conducts_heat = true
+conducts_electricity = false
+preview_color = Color(0.24, 0.94, 0.62, 1)

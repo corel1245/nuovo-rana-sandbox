@@ -1,0 +1,141 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://src/player/player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://src/player/grab_controller.gd" id="2_grab"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
+radius = 0.42
+height = 1.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+size = Vector3(0.72, 0.26, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chassis"]
+albedo_color = Color(0.56, 0.34, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_foot"]
+size = Vector3(0.22, 0.22, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_foot"]
+albedo_color = Color(0.35, 0.26, 0.18, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_frog"]
+radius = 0.24
+height = 0.48
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frog"]
+albedo_color = Color(0.24, 0.78, 0.42, 1)
+roughness = 0.55
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(0.95, 0.9, 0.3, 1)
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_dome"]
+radius = 0.44
+height = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dome"]
+transparency = 1
+albedo_color = Color(0.7, 0.92, 1, 0.28)
+roughness = 0.08
+
+[sub_resource type="BoxMesh" id="BoxMesh_claw"]
+size = Vector3(0.11, 0.11, 0.52)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_claw"]
+albedo_color = Color(0.5, 0.32, 0.19, 1)
+roughness = 0.6
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("visual_rig", "foot_left", "foot_right", "head_pivot", "fp_cam", "tp_arm", "tp_cam", "fp_claw", "claw_muzzle", "grab_controller")]
+collision_layer = 2
+collision_mask = 5
+floor_max_angle = 0.802851
+floor_snap_length = 0.14
+safe_margin = 0.008
+platform_on_leave = 2
+script = ExtResource("1_player")
+visual_rig = NodePath("VisualRig")
+foot_left = NodePath("VisualRig/FootLeft")
+foot_right = NodePath("VisualRig/FootRight")
+head_pivot = NodePath("HeadPivot")
+fp_cam = NodePath("HeadPivot/FirstPersonCamera")
+tp_arm = NodePath("HeadPivot/ThirdPersonArm")
+tp_cam = NodePath("HeadPivot/ThirdPersonArm/ThirdPersonCamera")
+fp_claw = NodePath("HeadPivot/FirstPersonClaw")
+claw_muzzle = NodePath("HeadPivot/ClawMuzzle")
+grab_controller = NodePath("GrabController")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+shape = SubResource("CapsuleShape3D_col")
+
+[node name="VisualRig" type="Node3D" parent="."]
+
+[node name="Chassis" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("BoxMesh_chassis")
+surface_material_override/0 = SubResource("StandardMaterial3D_chassis")
+
+[node name="FootLeft" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 0.11, 0.04)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("StandardMaterial3D_foot")
+
+[node name="FootRight" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.11, 0.04)
+mesh = SubResource("BoxMesh_foot")
+surface_material_override/0 = SubResource("StandardMaterial3D_foot")
+
+[node name="FrogBody" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 0)
+mesh = SubResource("SphereMesh_frog")
+surface_material_override/0 = SubResource("StandardMaterial3D_frog")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.84, -0.14)
+mesh = SubResource("SphereMesh_eye")
+surface_material_override/0 = SubResource("StandardMaterial3D_eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.84, -0.14)
+mesh = SubResource("SphereMesh_eye")
+surface_material_override/0 = SubResource("StandardMaterial3D_eye")
+
+[node name="DomeGlass" type="MeshInstance3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("SphereMesh_dome")
+surface_material_override/0 = SubResource("StandardMaterial3D_dome")
+
+[node name="HeadPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
+
+[node name="FirstPersonCamera" type="Camera3D" parent="HeadPivot"]
+current = true
+fov = 74.0
+near = 0.08
+
+[node name="FirstPersonClaw" type="MeshInstance3D" parent="HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.26, -0.44)
+mesh = SubResource("BoxMesh_claw")
+surface_material_override/0 = SubResource("StandardMaterial3D_claw")
+
+[node name="ClawMuzzle" type="Marker3D" parent="HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, -0.26, -0.68)
+
+[node name="ThirdPersonArm" type="SpringArm3D" parent="HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+spring_length = 4.6
+collision_mask = 1
+
+[node name="ThirdPersonCamera" type="Camera3D" parent="HeadPivot/ThirdPersonArm"]
+fov = 70.0
+
+[node name="GrabController" type="Node" parent="."]
+script = ExtResource("2_grab")

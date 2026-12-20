@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"thermal_switch"
+display_name = "Sensore Termico"
+part_role = 6
+trigger_temp_c = 55.0
+shape_kind = 0
+size = Vector3(0.65, 0.55, 0.65)
+mass_kg = 6.0
+thermal_conductivity = 0.85
+electrical_conductivity = 1.0
+albedo_color = Color(0.78, 0.52, 0.18, 1)
+roughness = 0.45
+metallic = 0.0
+opacity = 1.0

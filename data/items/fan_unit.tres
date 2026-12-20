@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"fan_unit"
+display_name = "Ventola"
+part_role = 2
+wind_force_n = 180.0
+shape_kind = 0
+size = Vector3(1.1, 1.1, 0.65)
+mass_kg = 14.0
+thermal_conductivity = 0.65
+electrical_conductivity = 1.0
+albedo_color = Color(0.28, 0.38, 0.52, 1)
+roughness = 0.38
+metallic = 0.6
+opacity = 1.0

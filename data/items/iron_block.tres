@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"iron_block"
+display_name = "Blocco di Ferro"
+shape_kind = 0
+size = Vector3(1, 1, 1)
+mass_kg = 45.0
+friction = 0.58
+bounce = 0.08
+impact_damping = 0.0
+thermal_conductivity = 0.92
+electrical_conductivity = 1.0
+albedo_color = Color(0.24, 0.27, 0.32, 1)
+roughness = 0.35
+metallic = 0.85
+opacity = 1.0

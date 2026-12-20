@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"power_switch"
+display_name = "Interruttore"
+part_role = 4
+switch_starts_on = false
+shape_kind = 0
+size = Vector3(0.65, 0.5, 0.65)
+mass_kg = 5.0
+electrical_conductivity = 1.0
+albedo_color = Color(0.32, 0.34, 0.38, 1)
+roughness = 0.5
+metallic = 0.0
+opacity = 1.0

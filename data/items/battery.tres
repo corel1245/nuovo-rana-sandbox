@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"battery"
+display_name = "Batteria 12V"
+part_role = 3
+shape_kind = 0
+size = Vector3(0.9, 0.9, 0.9)
+mass_kg = 18.0
+electrical_conductivity = 1.0
+voltage_output = 12.0
+albedo_color = Color(0.15, 0.68, 0.78, 1)
+roughness = 0.4
+metallic = 0.35
+opacity = 1.0

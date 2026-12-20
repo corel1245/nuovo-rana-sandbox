@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"wood_plank"
+display_name = "Tavola di Legno"
+shape_kind = 0
+size = Vector3(1.1, 0.28, 2.6)
+mass_kg = 8.0
+friction = 0.62
+bounce = 0.06
+impact_damping = 0.0
+thermal_conductivity = 0.22
+ignition_temp_c = 150.0
+albedo_color = Color(0.7, 0.5, 0.32, 1)
+roughness = 0.78
+metallic = 0.0
+opacity = 1.0

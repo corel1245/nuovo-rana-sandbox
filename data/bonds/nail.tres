@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BondDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/bond_def.gd" id="1_bond"]
+
+[resource]
+script = ExtResource("1_bond")
+bond_id = &"nail"
+display_name = "Chiodo"
+kind = 1
+rigid_weld = true
+max_linear_impulse = 750.0
+max_torque_impulse = 160.0
+melt_temp_c = -1.0
+conducts_heat = true
+conducts_electricity = true
+preview_color = Color(0.95, 0.72, 0.25, 1)

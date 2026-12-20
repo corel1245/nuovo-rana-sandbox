@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"sled_rubber"
+display_name = "Freno Gomma"
+shape_kind = 0
+size = Vector3(0.95, 0.28, 0.95)
+mass_kg = 4.0
+friction = 1.35
+bounce = 0.02
+impact_damping = 0.7
+albedo_color = Color(0.58, 0.2, 0.34, 1)
+roughness = 0.95
+metallic = 0.0
+opacity = 1.0
