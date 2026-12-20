@@ -5,7 +5,7 @@
 - **Tipizzazione statica strict** (`untyped_declaration=2`, `unsafe_*=1`): ogni var, parametro, ritorno e `for` ha un tipo esplicito.
 - **Logica != visuals/UI**: simulazione in `src/world` e `src/systems`; mesh, materiali e HUD separati e non influenzano lo stato.
 - **Data-driven `.tres`**: oggetti in `data/items/*.tres` (`ItemData`), legami in `data/bonds/*.tres` (`BondDef`), scena in `.tscn`.
-- **Tick 8 Hz**: termica ed elettrica girano a `tick_hz = 8.0` in `PhysicsTickManager`, non a 60 Hz.
+- **Tick 8 Hz**: termica, elettrica e aria girano a `tick_hz = 8.0` in `PhysicsTickManager`, non a 60 Hz.
 - **ID interi stabili (Opzione B, Co-op-friendly)**: `IdPool` assegna body/part/bond ID interi; nessun puntatore di nodo nei dati persistenti.
 
 ## Struttura cartelle
@@ -13,11 +13,11 @@
 - `data/items/`, `data/bonds/`: risorse editabili `.tres`.
 - `src/core/`: `physics_layers.gd`, `id_pool.gd`, `input_bootstrap.gd`.
 - `src/data/`: `item_data.gd` (`ItemData`, `PartRole`), `bond_def.gd` (`BondDef`).
-- `src/player/`: `player_controller.gd`, `grab_controller.gd`, `grab_visuals.gd`.
-- `src/systems/`: `assembly_graph.gd`, `snap_solver.gd`, `wire_system.gd`, `physics_tick_manager.gd`, `quest_zone.gd`.
+- `src/player/`: `player_controller.gd`, `grab_controller.gd`, `grab_visuals.gd`, `chassis_mounts.gd`.
+- `src/systems/`: `assembly_graph.gd`, `snap_solver.gd`, `wire_system.gd`, `physics_tick_manager.gd`, `quest_zone.gd`, `air_grid_math.gd`, `air_grid_3d.gd`.
 - `src/ui/`: `minimal_hud.gd`.
 - `src/world/`: `contraption_body.gd`, `part_unit.gd`, `part_marker.gd`, `bond_visuals.gd`, `world_registry.gd`, `test_arena.gd`.
-- `tests/`: `test_core_pure.gd` (test puri senza scena).
+- `tests/`: `test_core_pure.gd`, `test_systems_pure.gd` (test puri senza scena, lanciati da `check.bat`).
 
 ## Layer fisici (`PhysicsLayers`)
 - Layer: `LAYER_WORLD=1` (mask 1), `LAYER_PLAYER=2` (2), `LAYER_PARTS=3` (4), `LAYER_FLUID=4` (8), `LAYER_SENSORS=5` (16).
@@ -35,21 +35,24 @@
 
 ## Tick 8 Hz (`PhysicsTickManager`)
 - Ogni tick raccoglie parti, posizioni e corpi.
-- **Termica**: rilassamento verso `ambient_temp_c`, calore da `heat_output_w`/oggetti in fiamme con falloff e convezione verticale (plume), conduzione lungo i legami con `conducts_heat`; accensione sopra `ignition_temp_c`; fusione colla sotto `melt_temp_c` via `collect_failed_bonds_for_temp`.
-- **Freddo attivo**: con `heat_output_w < 0` e `temperature_c < 10C` il ghiaccio si mantiene verso `-22C` e raffredda gli altri pezzi entro `2.4 m`; sopra `+10C` si ferma.
+- **Termica (2ª legge)**: rilassamento verso `ambient_temp_c`; sorgenti calde (`heat_output_w > 0` o `is_burning`) convergono verso `max(base_temp_c, 180C)` e scaldano solo pezzi piu freddi della sorgente, proporzionalmente al salto termico; convezione verticale (plume); conduzione lungo i legami con `conducts_heat`; accensione sopra `ignition_temp_c`; fusione colla a `melt_temp_c`.
+- **Freddo attivo**: con `heat_output_w < 0` e `temperature_c < 10C` il ghiaccio converge a `base_temp_c` e raffredda solo pezzi piu caldi entro `2.4 m`, proporzionalmente al salto; mai sotto la sorgente.
 - **Sensore termico**: `THERMAL_SWITCH` chiude/riapre con isteresi `5C` attorno a `trigger_temp_c` (default `55C`), prima del calcolo elettrico.
 - **Elettrica BFS**: la batteria e sorgente; propagazione su fili `WireSystem`, legami con `conducts_electricity`, contatto fisico tra pezzi conduttivi (`electrical_conductivity >= 0.5`); `SWITCH` e `THERMAL_SWITCH` propagano solo se `is_switch_on`.
-- **Ventole 20/70/135%**: spinta elettrica piena (100%), contributo termico da plume (+35%, fino a clamp 135%), falloff vento minimo 20%; applica forza a corpi e player nella direzione `-Z` della ventola.
-- **Impatti**: `_step_impacts` mappa ogni legame con `maxf(last_impact_impulse)` delle parti e chiede `request_break_bond` oltre `max_linear_impulse`; poi azzera l'impulso su tutte le parti.
+- **Ventole 20/70/135%**: spinta elettrica piena (100%), contributo termico da plume (+35%, fino a clamp 135%), falloff vento minimo 20%; forza a corpi e player lungo `-Z`.
+- **Impatti**: `_step_impacts` mappa ogni legame con `maxf(last_impact_impulse)` e chiede `request_break_bond` oltre `max_linear_impulse`; poi azzera l'impulso su tutte le parti.
 - `WireSystem.set_powered_parts()` colora i cavi e spezza fili oltre `max_wire_length`.
 
-## Visuals diegetici (`BondVisuals`)
-- Solo lettura di registry/grafo/temperature: nessuna logica simulativa.
-- Sfere a meta tra le parti; per la colla (`melt_temp_c > 0`) il colore vira da `preview_color` a rosso-arancio con pulsazione sopra il 50% verso la fusione; chiodi ambra fissi.
+## Griglia Aria 3D sparsa
+- `AirGridMath` (puro, zero nodi): `AirCell {temp_c, blocked_mask}` con 6 bit faccia (+X,-X,+Y,-Y,+Z,-Z); diffusione `0.48` aperta, `0.75` verso `+Y` se piu calda dell'ambiente, `0.035` bloccata; dispersione `0.08` aperta fino a `0.015` con 4-6 facce chiuse; rimozione celle inattive vicine all'ambiente; `asymptotic_step` senza overshoot.
+- `AirGrid3D`: dizionario sparso `Dictionary[Vector3i, AirCell]`, max `180` celle, un solo `_ray_query`/`_ray_hit` Jolt per i 6 bit di ogni cella; inietta caldo/freddo, advetta le ventole per 3 celle lungo `-Z`, scambia temperatura con le parti (rate `0.08`); debug `[F3]` con pool di cubi unshaded (blu <14C, nascosti 14-27C, ambra/rosso >27C).
+- Chiamata in `PhysicsTickManager._run_tick()` dopo termica e raccolta ventole attive, prima di `_step_impacts`.
 
-## Quest Black-Box (`QuestZone`)
-- `Area3D` su layer sensori; valuta ogni 0,25 s i corpi in overlap.
-- Conta parti con `part_role == CARGO` non in fiamme e sotto `max_allowed_temp_c`; completa a `required_count` e aggiorna `status_text` (letto dall'HUD).
+## Telaio (`ChassisMounts`) e HUD
+- 2 slot (`MountLeft`/`MountRight` su `VisualRig`), `[1]`/`[2]`: accetta 1 pezzo, massa `<= 25 kg`, non ancorato/bruciante/tenuto.
+- Montato: `FREEZE_MODE_KINEMATIC`, `freeze = true`, layer/mask `0` (vivo per termica/elettrica/visuali, escluso da `QuestZone`); sync transform ogni frame fisico.
+- Smontato: ripristina layer/mask, `freeze = false`, riposiziona davanti alla rana, `recompute_properties()`.
+- La massa montata si somma a `carried` in `PlayerController`; HUD mostra `get_slots_summary()` e `[F3] Aria`.
 
 ## Regole AI
 - Fare commit prima di ogni task Deepseek.

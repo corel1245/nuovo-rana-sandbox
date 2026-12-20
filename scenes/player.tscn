@@ -1,7 +1,8 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://src/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/player/grab_controller.gd" id="2_grab"]
+[ext_resource type="Script" path="res://src/player/chassis_mounts.gd" id="3_chassis_mounts"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_col"]
 radius = 0.42
@@ -53,7 +54,7 @@ size = Vector3(0.11, 0.11, 0.52)
 albedo_color = Color(0.5, 0.32, 0.19, 1)
 roughness = 0.6
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("visual_rig", "foot_left", "foot_right", "head_pivot", "fp_cam", "tp_arm", "tp_cam", "fp_claw", "claw_muzzle", "grab_controller")]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("visual_rig", "foot_left", "foot_right", "head_pivot", "fp_cam", "tp_arm", "tp_cam", "fp_claw", "claw_muzzle", "grab_controller", "chassis_mounts")]
 collision_layer = 2
 collision_mask = 5
 floor_max_angle = 0.802851
@@ -71,6 +72,7 @@ tp_cam = NodePath("HeadPivot/ThirdPersonArm/ThirdPersonCamera")
 fp_claw = NodePath("HeadPivot/FirstPersonClaw")
 claw_muzzle = NodePath("HeadPivot/ClawMuzzle")
 grab_controller = NodePath("GrabController")
+chassis_mounts = NodePath("ChassisMounts")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
@@ -113,6 +115,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
 mesh = SubResource("SphereMesh_dome")
 surface_material_override/0 = SubResource("StandardMaterial3D_dome")
 
+[node name="MountLeft" type="Marker3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 0.56, 0.08)
+
+[node name="MountRight" type="Marker3D" parent="VisualRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 0.56, 0.08)
+
 [node name="HeadPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
 
@@ -139,3 +147,9 @@ fov = 70.0
 
 [node name="GrabController" type="Node" parent="."]
 script = ExtResource("2_grab")
+
+[node name="ChassisMounts" type="Node" parent="." node_paths=PackedStringArray("player", "grab_controller", "slot_markers")]
+script = ExtResource("3_chassis_mounts")
+player = NodePath("..")
+grab_controller = NodePath("../GrabController")
+slot_markers = [NodePath("../VisualRig/MountLeft"), NodePath("../VisualRig/MountRight")]

@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://src/ui/minimal_hud.gd" id="1_hud"]
 
-[node name="MinimalHud" type="CanvasLayer" node_paths=PackedStringArray("top_label", "prompt_label", "charge_bar", "quest_label")]
+[node name="MinimalHud" type="CanvasLayer" node_paths=PackedStringArray("top_label", "prompt_label", "charge_bar", "quest_label", "mounts_label")]
 script = ExtResource("1_hud")
 top_label = NodePath("Root/TopLabel")
 prompt_label = NodePath("Root/PromptLabel")
 charge_bar = NodePath("Root/ChargeBar")
 quest_label = NodePath("Root/QuestLabel")
+mounts_label = NodePath("Root/MountsLabel")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -39,6 +40,14 @@ grow_horizontal = 0
 mouse_filter = 2
 horizontal_alignment = 2
 autowrap_mode = 2
+
+[node name="MountsLabel" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 38.0
+offset_right = 520.0
+offset_bottom = 62.0
+mouse_filter = 2
 
 [node name="Reticle" type="ColorRect" parent="Root"]
 layout_mode = 1

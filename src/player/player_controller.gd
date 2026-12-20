@@ -30,6 +30,7 @@ extends CharacterBody3D
 @export var fp_claw: Node3D
 @export var claw_muzzle: Marker3D
 @export var grab_controller: GrabController
+@export var chassis_mounts: ChassisMounts
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -101,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 
 	var carried: float = grab_controller.get_carried_mass_kg() if grab_controller != null else 0.0
+	if chassis_mounts != null:
+		carried += chassis_mounts.get_total_mounted_mass_kg()
 	var total_mass: float = maxf(frog_mass_kg + carried, 1.0)
 	var mass_ratio: float = clampf(frog_mass_kg / total_mass, 0.08, 1.0)
 	var speed_mult: float = sqrt(mass_ratio)

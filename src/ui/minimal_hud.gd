@@ -5,6 +5,7 @@ extends CanvasLayer
 @export var prompt_label: Label
 @export var charge_bar: ProgressBar
 @export var quest_label: Label
+@export var mounts_label: Label
 
 var player: PlayerController = null
 var grab_controller: GrabController = null
@@ -24,7 +25,7 @@ func _process(_delta: float) -> void:
 	var orient_txt: String = "ON" if grab_controller.auto_orient else "OFF"
 	var free_txt: String = "ON" if grab_controller.free_surface else "OFF"
 	if top_label != null:
-		top_label.text = "[Q] %s | [V] %s | [T] Orienta:%s | [B] Libero:%s | [Spazio] Salto | [Esc] Mouse" % [
+		top_label.text = "[Q] %s | [V] %s | [T] Orienta:%s | [B] Libero:%s | [Spazio] Salto | [1/2] Telaio | [F3] Aria | [Esc] Mouse" % [
 			grab_controller.get_mode_label(),
 			cam_txt,
 			orient_txt,
@@ -38,3 +39,8 @@ func _process(_delta: float) -> void:
 		charge_bar.value = charge
 	if quest_label != null and quest_zone != null:
 		quest_label.text = quest_zone.status_text
+	if mounts_label != null:
+		if player.chassis_mounts != null:
+			mounts_label.text = "Telaio: %s" % player.chassis_mounts.get_slots_summary()
+		else:
+			mounts_label.text = ""

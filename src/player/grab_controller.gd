@@ -370,6 +370,10 @@ func get_prompt_text() -> String:
 	return ""
 
 
+func flash_message(msg: String) -> void:
+	_flash_block(msg)
+
+
 func _flash_block(msg: String) -> void:
 	blocked_warning = msg
 	blocked_timer = 1.4

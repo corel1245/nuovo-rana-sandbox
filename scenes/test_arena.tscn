@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://src/world/test_arena.gd" id="1_arena"]
 [ext_resource type="Script" path="res://src/world/world_registry.gd" id="2_registry"]
@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://data/items/cargo_crate.tres" id="24_cargo_crate"]
 [ext_resource type="Script" path="res://src/world/bond_visuals.gd" id="25_bond_visuals"]
 [ext_resource type="Resource" path="res://data/items/thermal_switch.tres" id="26_thermal_switch"]
+[ext_resource type="Script" path="res://src/systems/air_grid_3d.gd" id="27_air_grid_3d"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(48, 1, 48)
@@ -90,7 +91,7 @@ transparency = 1
 albedo_color = Color(0.18, 0.9, 0.4, 0.32)
 roughness = 0.6
 
-[node name="TestArena" type="Node3D" node_paths=PackedStringArray("registry", "player", "grab_controller", "grab_visuals", "hud", "props", "sled_setup", "wire_system", "quest_zone")]
+[node name="TestArena" type="Node3D" node_paths=PackedStringArray("registry", "player", "grab_controller", "grab_visuals", "hud", "props", "sled_setup", "wire_system", "quest_zone", "air_grid", "chassis_mounts")]
 script = ExtResource("1_arena")
 registry = NodePath("WorldRegistry")
 player = NodePath("Player")
@@ -101,6 +102,8 @@ props = NodePath("Props")
 sled_setup = NodePath("SledSetup")
 wire_system = NodePath("WireSystem")
 quest_zone = NodePath("QuestZone")
+air_grid = NodePath("AirGrid3D")
+chassis_mounts = NodePath("Player/ChassisMounts")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -32, 0)
@@ -173,11 +176,16 @@ registry = NodePath("../WorldRegistry")
 script = ExtResource("17_wire_system")
 registry = NodePath("../WorldRegistry")
 
-[node name="PhysicsTickManager" type="Node" parent="." node_paths=PackedStringArray("registry", "wire_system", "player")]
+[node name="AirGrid3D" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("27_air_grid_3d")
+player = NodePath("../Player")
+
+[node name="PhysicsTickManager" type="Node" parent="." node_paths=PackedStringArray("registry", "wire_system", "player", "air_grid")]
 script = ExtResource("18_tick_manager")
 registry = NodePath("../WorldRegistry")
 wire_system = NodePath("../WireSystem")
 player = NodePath("../Player")
+air_grid = NodePath("../AirGrid3D")
 
 [node name="QuestZone" type="Area3D" parent="." node_paths=PackedStringArray("zone_mesh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1, 5.2)

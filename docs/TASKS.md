@@ -16,19 +16,23 @@
 
 ## [DONE] Slice 2B
 1. Rottura colla per urto reale: `_step_impacts` legge `last_impact_impulse` e usa `collect_failed_bonds_for_impulse`; `glue.tres` a `175.0`, chiodo resta `750.0`.
-2. Ghiaccio che raffredda attivamente: `ice_slab` e `sled_ice` con `heat_output_w` negativo, mantenimento verso `-22C` e raffreddamento entro `2.4 m`.
+2. Ghiaccio che raffredda attivamente: `ice_slab` e `sled_ice` con `heat_output_w` negativo.
 3. Sensore Termico (`THERMAL_SWITCH`, `trigger_temp_c=55C`, isteresi `5C`): chiude il circuito elettrico nel BFS; colore/status dedicati; marker in arena.
-4. Indicatori visivi sui giunti (`BondVisuals`): sfera a meta tra le parti, colla che vira a rosso-arancio con pulsazione vicino alla fusione, chiodo ambrato fisso.
+4. Indicatori visivi sui giunti (`BondVisuals`): colla che vira a rosso-arancio con pulsazione vicino alla fusione, chiodo ambra fisso.
 
-## [NEXT] Slice 2C (rifinitura)
-- Differentiare meglio al tatto le due gomme nei `.tres` dopo il test.
-- Eventuali ritocchi a soglie urto/fusione e feedback HUD.
+## [DONE] Slice 3A
+- **2ª legge termica**: sorgenti fredde convergono a `base_temp_c` e raffreddano solo chi e piu caldo; sorgenti calde convergono a `max(base_temp_c, 180C)` e scaldano solo chi e piu freddo, in modo asintotico.
+- **`AirGridMath`** puro: celle sparse `Dictionary[Vector3i, AirCell]`, 6 bit `blocked_mask` (+X,-X,+Y,-Y,+Z,-Z), diffusione 0.48/0.75 (aria calda verso l'alto)/0.035 (faccia chiusa), dispersione 0.015-0.08, `asymptotic_step` senza overshoot.
+- **`AirGrid3D`**: iniezione caldo/freddo, advettazione ventole 3 celle lungo `-Z`, scambio con le parti (rate 0.08), raycast Jolt riusato per i muri, `max_active_cells=180`, debug `[F3]` con pool di cubi traslucidi.
+- **`ChassisMounts`**: slot `[1]`/`[2]` sul telaio (`MountLeft`/`MountRight`), corpo kinematico vivo con layer/mask 0, massa montata nel peso della rana, HUD con stato slot.
+- **`tests/test_systems_pure.gd`**: 3 test puri in `check.bat`.
 
-## [LATER] Slice 3+
-- `AirGrid3D` sparsa.
-- Fluidi numerici nei tubi + globi `FluidBlob` solo per sversamenti.
+## [NEXT] Slice 3B
+- Fluidi numerici in tubi/serbatoi + globi `FluidBlob` macroscopici per sversamenti.
 - Corde.
-- Agganci telaio + Zaino RE4 senza adiacenze.
+- Zaino RE4 senza adiacenze.
+
+## [LATER] Slice 4+
 - Regioni Normali/Anomale.
 - Strutture Rinnovabili.
 - Caos leggibile/preannunciato.

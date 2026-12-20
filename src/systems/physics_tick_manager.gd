@@ -4,6 +4,7 @@ extends Node
 @export var registry: WorldRegistry
 @export var wire_system: WireSystem
 @export var player: PlayerController
+@export var air_grid: AirGrid3D
 @export var tick_hz: float = 8.0
 @export var ambient_temp_c: float = 20.0
 @export var wind_range: float = 6.8
@@ -63,6 +64,9 @@ func _run_tick(dt: float) -> void:
 				_active_fans.append(p)
 		p.apply_state_visuals()
 
+	if air_grid != null:
+		air_grid.step_air(all_parts, part_pos, _active_fans, dt)
+
 	_step_impacts(bodies)
 
 
@@ -79,24 +83,30 @@ func _step_thermal(
 	for p: PartUnit in all_parts:
 		deltas[p.part_id] = (ambient_temp_c - p.temperature_c) * 0.07 * dt
 
+	# Sorgenti calde: convergono verso source_target e scaldano solo chi e piu freddo della sorgente.
 	for p: PartUnit in all_parts:
 		if p.item_data.heat_output_w > 0.0 or p.is_burning:
 			var out_w: float = maxf(p.item_data.heat_output_w, 120.0 if p.is_burning else 0.0)
-			deltas[p.part_id] += (out_w * 0.25) * dt
+			var source_target: float = maxf(p.item_data.base_temp_c, 180.0)
+			var src_rate: float = clampf(0.12 + out_w * 0.0008, 0.05, 0.45)
+			deltas[p.part_id] += (source_target - p.temperature_c) * src_rate * dt
+			var heat_rate: float = clampf(out_w * 0.0012, 0.02, 0.45)
 			var src_pos: Vector3 = part_pos[p.part_id]
 			for other: PartUnit in all_parts:
 				if other == p:
+					continue
+				if other.temperature_c >= p.temperature_c:
 					continue
 				var diff: Vector3 = part_pos[other.part_id] - src_pos
 				var dist: float = diff.length()
 				if dist < 2.8:
 					var falloff: float = clampf(1.0 - dist / 2.8, 0.0, 1.0)
-					deltas[other.part_id] += (out_w * 0.22 * falloff) * dt
+					deltas[other.part_id] += (p.temperature_c - other.temperature_c) * heat_rate * falloff * dt
 				# Convezione verticale verso ventole/pezzi sopra il fuoco (regola 20%).
 				var horiz: float = Vector2(diff.x, diff.z).length()
 				if diff.y > 0.2 and diff.y < 4.0 and horiz < 1.25:
 					var up_t: float = clampf(1.0 - diff.y / 4.0, 0.25, 1.0)
-					deltas[other.part_id] += (out_w * 0.30 * up_t) * dt
+					deltas[other.part_id] += (p.temperature_c - other.temperature_c) * heat_rate * 0.45 * up_t * dt
 					var prev_p: float = heat_plume[other.part_id] if heat_plume.has(other.part_id) else 0.0
 					heat_plume[other.part_id] = maxf(prev_p, up_t)
 

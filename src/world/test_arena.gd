@@ -9,6 +9,8 @@ extends Node3D
 @export var sled_setup: Node3D
 @export var wire_system: WireSystem
 @export var quest_zone: QuestZone
+@export var air_grid: AirGrid3D
+@export var chassis_mounts: ChassisMounts
 
 
 func _enter_tree() -> void:
@@ -18,6 +20,12 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if player == null or registry == null:
 		return
+	if chassis_mounts == null:
+		chassis_mounts = player.chassis_mounts
+	if chassis_mounts != null:
+		chassis_mounts.registry = registry
+	if air_grid != null:
+		air_grid.player = player
 	if grab_controller == null:
 		grab_controller = player.grab_controller
 	if grab_controller != null:
