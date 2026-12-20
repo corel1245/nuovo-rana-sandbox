@@ -11,6 +11,8 @@ extends Node3D
 @export var quest_zone: QuestZone
 @export var air_grid: AirGrid3D
 @export var chassis_mounts: ChassisMounts
+@export var fluid_renderer: FluidRenderer
+@export var fluid_system: FluidSystem
 
 
 func _enter_tree() -> void:
@@ -26,9 +28,14 @@ func _ready() -> void:
 		chassis_mounts.registry = registry
 	if air_grid != null:
 		air_grid.player = player
+	if fluid_system != null:
+		fluid_system.registry = registry
+		fluid_system.renderer = fluid_renderer
 	if grab_controller == null:
 		grab_controller = player.grab_controller
 	if grab_controller != null:
+		if fluid_system != null:
+			grab_controller.fluid_system = fluid_system
 		grab_controller.setup(player, registry, wire_system)
 	if grab_visuals != null and grab_controller != null:
 		grab_visuals.setup(grab_controller, player)

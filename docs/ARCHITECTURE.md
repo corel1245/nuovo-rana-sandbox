@@ -39,13 +39,23 @@
 - **Freddo attivo**: con `heat_output_w < 0` e `temperature_c < 10C` il ghiaccio converge a `base_temp_c` e raffredda solo pezzi piu caldi entro `2.4 m`, proporzionalmente al salto; mai sotto la sorgente.
 - **Sensore termico**: `THERMAL_SWITCH` chiude/riapre con isteresi `5C` attorno a `trigger_temp_c` (default `55C`), prima del calcolo elettrico.
 - **Elettrica BFS**: la batteria e sorgente; propagazione su fili `WireSystem`, legami con `conducts_electricity`, contatto fisico tra pezzi conduttivi (`electrical_conductivity >= 0.5`); `SWITCH` e `THERMAL_SWITCH` propagano solo se `is_switch_on`.
-- **Ventole 20/70/135%**: spinta elettrica piena (100%), contributo termico da plume (+35%, fino a clamp 135%), falloff vento minimo 20%; forza a corpi e player lungo `-Z`.
+- **Ventole 20/70/135%**: spinta elettrica piena (100%), contributo termico proporzionale al plume se `plume >= 0.10`: `clamp(plume*0.45, 0.15, 0.45)` (almeno `0.25` se la cella ventola ha aria >= ambiente+20C), clamp 135%; falloff vento minimo 20%; forza a corpi e player lungo `-Z`.
+- **Taratura termica**: `ice_slab` base `-32C` output `-220W`, `sled_ice` `-22C`/`-90W`, `brazier_fire` `250C`/`340W`; rigenerazione interna del ghiaccio `0.85*dt` verso `base_temp_c` finche `temperature_c < 10C` e non brucia.
 - **Impatti**: `_step_impacts` mappa ogni legame con `maxf(last_impact_impulse)` e chiede `request_break_bond` oltre `max_linear_impulse`; poi azzera l'impulso su tutte le parti.
 - `WireSystem.set_powered_parts()` colora i cavi e spezza fili oltre `max_wire_length`.
 
 ## Griglia Aria 3D sparsa
 - `AirGridMath` (puro, zero nodi): `AirCell {temp_c, blocked_mask}` con 6 bit faccia (+X,-X,+Y,-Y,+Z,-Z); diffusione `0.48` aperta, `0.75` verso `+Y` se piu calda dell'ambiente, `0.035` bloccata; dispersione `0.08` aperta fino a `0.015` con 4-6 facce chiuse; rimozione celle inattive vicine all'ambiente; `asymptotic_step` senza overshoot.
-- `AirGrid3D`: dizionario sparso `Dictionary[Vector3i, AirCell]`, max `180` celle, un solo `_ray_query`/`_ray_hit` Jolt per i 6 bit di ogni cella; inietta caldo/freddo, advetta le ventole per 3 celle lungo `-Z`, scambia temperatura con le parti (rate `0.08`); debug `[F3]` con pool di cubi unshaded (blu <14C, nascosti 14-27C, ambra/rosso >27C).
+- `AirGrid3D`: dizionario sparso `Dictionary[Vector3i, AirCell]`, max `180` celle, un solo `_ray_query`/`_ray_hit` Jolt per i 6 bit di ogni cella; inietta caldo/freddo a rate `3.2` (caldo verso `clamp(max(base_temp_c, 220C), ambient, 320C)`), advetta le ventole per 3 celle lungo `-Z`, scambia temperatura con le parti (rate `0.08`, ridotto a `0.12x` sulle sorgenti attive: `HEAT_SOURCE`, `is_burning`, o `heat_output_w < 0` con `temperature_c < 10C`); debug `[F3]` con pool di cubi unshaded (blu <14C, nascosti 14-27C, ambra/rosso >27C).
+
+## Fluidi giocattolo (Slice 3B)
+- Regola: nei serbatoi e tubi girano SOLO numeri; i globi Jolt `FluidBlob` esistono solo per versamenti/ribaltamenti (`max_blobs = 36`, riciclo del piu vecchio).
+- `FluidDef` (`src/data/fluid_def.gd`): `fluid_id`, `display_name`, `density`, `is_flammable`, `conducts_electricity`, `color`, `base_temp_c`, `boil_temp_c`, `cooling_power`. Risorse in `data/fluids/`.
+- `FluidGraphMath` (puro): `TankState {fluid, amount_l, capacity_l, temp_c, world_y}`; `transfer_pair(a, b, flow_rate, dt)` ugualia `head = world_y + (amount/capacity)*0.8`, rifiuta miscele tra fluidi diversi se entrambi > 0.05L, conserva il volume e fa media pesata della temperatura; ritorna il volume mosso (positivo A->B).
+- `FluidBlob` (`RigidBody3D`, zero mesh): layer `MASK_FLUID`, mask `MASK_WORLD | MASK_PARTS | MASK_FLUID`, `contact_monitor`, `max_contacts_reported=4`, `get_radius()` da `volume_l`.
+- `FluidRenderer` (`Node3D`, sostituibile): una sfera traslucida lucida per globo, colore del fluido, schiarimento vapore vicino a `boil_temp_c`, emissione arancio se `is_burning`.
+- `FluidSystem` (`Node3D`): `tanks: Dictionary[int, TankState]` inizializzati dai pezzi `FLUID_TANK` (`default_fluid`, `tank_capacity_l`, pieni), tubi A->B con preview gialla e mesh ciano (acqua) / ambra (olio), `pour_from_tank`, versamento automatico se `up.dot(UP) < 0.42` ogni `0.38s`, reazioni a 8 Hz (acqua raffredda/spegne/evapora, olio si accende e brucia `4s`, rientro in serbatoio dopo `0.65s`, fusione a riposo, galleggiamento olio/acqua). Il calcolo del flusso nei tubi gira in `_physics_process`, la grafica in `_process`.
+- `ItemData`: `PartRole.FLUID_TANK = 7`, `tank_capacity_l`, `default_fluid`. `PartUnit.set_fluid_visual(color, ratio, text)` aggiorna il cilindro interno e il suffisso di stato. `GrabController.ToolMode.PIPE` nel ciclo `Q`.
 - Chiamata in `PhysicsTickManager._run_tick()` dopo termica e raccolta ventole attive, prima di `_step_impacts`.
 
 ## Telaio (`ChassisMounts`) e HUD

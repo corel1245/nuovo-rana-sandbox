@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FluidDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/fluid_def.gd" id="1_fluid"]
+
+[resource]
+script = ExtResource("1_fluid")
+fluid_id = &"oil"
+display_name = "Olio"
+density = 0.8
+is_flammable = true
+conducts_electricity = false
+color = Color(0.42, 0.28, 0.1, 0.92)
+base_temp_c = 20.0
+boil_temp_c = 180.0
+cooling_power = 0.35

@@ -16,6 +16,7 @@ enum PartRole {
 	SWITCH,
 	CARGO,
 	THERMAL_SWITCH,
+	FLUID_TANK,
 }
 
 @export_group("Identita")
@@ -26,6 +27,8 @@ enum PartRole {
 @export var switch_starts_on: bool = false
 @export var trigger_temp_c: float = 55.0
 @export var wind_force_n: float = 165.0
+@export var tank_capacity_l: float = 12.0
+@export var default_fluid: FluidDef
 
 @export_group("Geometria e Massa")
 @export var shape_kind: ShapeKind = ShapeKind.BOX

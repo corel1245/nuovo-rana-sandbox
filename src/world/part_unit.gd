@@ -19,6 +19,10 @@ var last_impact_impulse: float = 0.0
 var _base_material: StandardMaterial3D = null
 var _blade_pivot: Node3D = null
 var _flame_mesh: MeshInstance3D = null
+var _fluid_mesh: MeshInstance3D = null
+var _fluid_mat: StandardMaterial3D = null
+var _fluid_ratio: float = 0.0
+var _fluid_text: String = ""
 
 
 func setup(p_part_id: int, p_data: ItemData) -> void:
@@ -46,6 +50,8 @@ func setup(p_part_id: int, p_data: ItemData) -> void:
 
 
 func _setup_role_visuals() -> void:
+	if item_data.part_role == ItemData.PartRole.FLUID_TANK:
+		_setup_tank_visual()
 	if item_data.part_role == ItemData.PartRole.FAN:
 		_blade_pivot = Node3D.new()
 		_blade_pivot.position = Vector3(0.0, 0.0, -item_data.size.z * 0.56)
@@ -75,6 +81,37 @@ func _setup_role_visuals() -> void:
 	_flame_mesh.material_override = fm
 	_flame_mesh.visible = (item_data.part_role == ItemData.PartRole.HEAT_SOURCE)
 	add_child(_flame_mesh)
+
+
+func _setup_tank_visual() -> void:
+	_fluid_mesh = MeshInstance3D.new()
+	var cm: CylinderMesh = CylinderMesh.new()
+	cm.top_radius = item_data.size.x * 0.34
+	cm.bottom_radius = item_data.size.x * 0.34
+	cm.height = 1.0
+	_fluid_mesh.mesh = cm
+	_fluid_mat = StandardMaterial3D.new()
+	_fluid_mat.albedo_color = Color(0.22, 0.62, 0.96, 0.9)
+	_fluid_mat.roughness = 0.25
+	_fluid_mat.emission_enabled = true
+	_fluid_mat.emission = Color(0.15, 0.4, 0.6)
+	_fluid_mat.emission_energy_multiplier = 0.25
+	_fluid_mesh.material_override = _fluid_mat
+	_fluid_mesh.visible = false
+	add_child(_fluid_mesh)
+
+
+func set_fluid_visual(color: Color, ratio: float, text: String) -> void:
+	_fluid_ratio = clampf(ratio, 0.0, 1.0)
+	_fluid_text = text
+	if _fluid_mat != null:
+		_fluid_mat.albedo_color = Color(color.r, color.g, color.b, maxf(color.a, 0.65))
+	if _fluid_mesh != null and item_data != null:
+		var inner_h: float = maxf(item_data.size.y * 0.82, 0.05)
+		var r: float = clampf(_fluid_ratio, 0.02, 1.0)
+		_fluid_mesh.visible = _fluid_ratio > 0.01
+		_fluid_mesh.scale = Vector3(1.0, inner_h * r, 1.0)
+		_fluid_mesh.position = Vector3(0.0, -item_data.size.y * 0.41 + inner_h * r * 0.5, 0.0)
 
 
 func _process(delta: float) -> void:
@@ -158,6 +195,9 @@ func get_status_suffix() -> String:
 				tags.append("Ventola %d%%" % roundi(fan_power * 100.0))
 			ItemData.PartRole.CARGO:
 				tags.append("CARICO")
+			ItemData.PartRole.FLUID_TANK:
+				if _fluid_text != "":
+					tags.append(_fluid_text)
 		if is_powered and item_data.part_role != ItemData.PartRole.BATTERY:
 			tags.append("ALIM.")
 	if tags.is_empty():

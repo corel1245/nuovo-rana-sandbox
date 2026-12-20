@@ -27,10 +27,20 @@
 - **`ChassisMounts`**: slot `[1]`/`[2]` sul telaio (`MountLeft`/`MountRight`), corpo kinematico vivo con layer/mask 0, massa montata nel peso della rana, HUD con stato slot.
 - **`tests/test_systems_pure.gd`**: 3 test puri in `check.bat`.
 
-## [NEXT] Slice 3B
-- Fluidi numerici in tubi/serbatoi + globi `FluidBlob` macroscopici per sversamenti.
-- Corde.
-- Zaino RE4 senza adiacenze.
+## [DONE] Slice 3B
+- **Taratura termica**: `ice_slab` -32C / -220W, `sled_ice` -22C / -90W, `brazier_fire` 250C / 340W; iniezione aria 3.2 (caldo verso `max(base, 220C)` clamp 320C); scambio aria->parte ridotto a `0.12x` sulle sorgenti attive; spinta termica ventola proporzionale al plume (`clamp(plume*0.45, 0.15, 0.45)`, minimo 0.25 con aria calda in cella); rigenerazione ghiaccio `0.85*dt`.
+- **`FluidDef`** (`src/data/fluid_def.gd`) + `data/fluids/water.tres` (`Acqua`, densita 1.0, conducibile, cooling 1.6) e `oil.tres` (`Olio`, densita 0.8, infiammabile, cooling 0.35).
+- **`FluidGraphMath`** puro: `TankState` + `transfer_pair` con carico `world_y + ratio*0.8`, rifiuto miscele, volume conservato, media pesata temperatura.
+- **`FluidBlob`** (`RigidBody3D` senza mesh, layer/mask fluido, `max_contacts_reported=4`) e **`FluidRenderer`** separato e sostituibile (mesh sfera traslucida, bagliore vapore, emissione arancio se in fiamme).
+- **`FluidSystem`**: serbatoi `FLUID_TANK` (`water_tank` 12L, `oil_tank` 10L), tubi A->B (preview gialla, mesh ciano/ambra), versamento manuale e automatico oltre 65 gradi ogni 0.38s, `max_blobs=36`, reazioni 8 Hz (acqua raffredda/spegne/evapora, olio brucia 4s, rientro in serbatoio, fusione a riposo, galleggiamento olio/acqua).
+- **`GrabController`**: `ToolMode.PIPE` nel ciclo `Q` (`PINZA -> CHIODO -> CAVO -> TUBO`), `[Sx/E]` collega A->B, `[Dx/F]` toglie tubi o versa; in `GRAB` a mani vuote `[Dx/F]` versa.
+- **`PartUnit`**: cursore cilindrico interno colorato per livello e `get_status_suffix()` tipo `Acqua 9/12L`.
+- **Test puri**: `transfer_pair` (conservazione, drenaggio, niente miscele, media termica, limiti) e ghiaccio -32C senza sotto-shoot.
+
+## [NEXT] Mini-prova integrata *Andata != Ritorno* + rifinitura gameplay
+- Mini-prova integrata end-to-end *Andata != Ritorno* (colla, ghiaccio, ventola, serbatoi/tubi) prima di Slice 4.
+- Rifinitura gameplay (controlli, prompt, tempi) prima di Slice 4.
+- Poi: Corde e Zaino RE4 senza adiacenze.
 
 ## [LATER] Slice 4+
 - Regioni Normali/Anomale.

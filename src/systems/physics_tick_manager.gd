@@ -58,7 +58,13 @@ func _run_tick(dt: float) -> void:
 		if p.item_data.part_role == ItemData.PartRole.FAN:
 			var plume: float = heat_plume[p.part_id] if heat_plume.has(p.part_id) else 0.0
 			var elec: float = 1.0 if powered_map.has(p.part_id) else 0.0
-			var thermal_drive: float = 0.35 if plume >= 0.15 else 0.0
+			var thermal_drive: float = 0.0
+			if plume >= 0.10:
+				thermal_drive = clampf(plume * 0.45, 0.15, 0.45)
+				if air_grid != null:
+					var fan_air_t: float = air_grid.sample_air_temp_at(p.global_position)
+					if fan_air_t >= ambient_temp_c + 20.0:
+						thermal_drive = maxf(thermal_drive, 0.25)
 			p.fan_power = clampf(elec + thermal_drive, 0.0, 1.35)
 			if p.fan_power > 0.05:
 				_active_fans.append(p)
@@ -114,7 +120,7 @@ func _step_thermal(
 	for p: PartUnit in all_parts:
 		if p.item_data.heat_output_w >= 0.0 or p.is_burning or p.temperature_c >= 10.0:
 			continue
-		deltas[p.part_id] += (p.item_data.base_temp_c - p.temperature_c) * 0.45 * dt
+		deltas[p.part_id] += (p.item_data.base_temp_c - p.temperature_c) * 0.85 * dt
 		var abs_cool_w: float = absf(p.item_data.heat_output_w)
 		var chill_pos: Vector3 = part_pos[p.part_id]
 		for other: PartUnit in all_parts:

@@ -5,6 +5,7 @@ enum ToolMode {
 	GRAB,
 	NAIL,
 	WIRE,
+	PIPE,
 }
 
 @export_group("Limiti Pinza")
@@ -25,6 +26,7 @@ enum ToolMode {
 @export var MAX_TORQUE: float = 420.0
 
 @export var wire_system: WireSystem
+@export var fluid_system: FluidSystem
 
 var player: PlayerController = null
 var registry: WorldRegistry = null
@@ -77,9 +79,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 
 	if event.is_action_pressed(&"cycle_mode"):
-		active_mode = ((int(active_mode) + 1) % 3) as ToolMode
+		active_mode = ((int(active_mode) + 1) % 4) as ToolMode
 		if wire_system != null:
 			wire_system.pending_part_id = -1
+		if fluid_system != null:
+			fluid_system.pending_part_id = -1
 		return
 	if event.is_action_pressed(&"snap_toggle_orient"):
 		auto_orient = not auto_orient
@@ -124,6 +128,11 @@ func _physics_process(delta: float) -> void:
 			wire_system.preview_end_world = _ray_hit.get_position()
 		else:
 			wire_system.preview_end_world = player.get_aim_origin() + player.get_aim_direction() * 4.5
+	if fluid_system != null and fluid_system.pending_part_id > 0:
+		if _aim_did_hit:
+			fluid_system.preview_end_world = _ray_hit.get_position()
+		else:
+			fluid_system.preview_end_world = player.get_aim_origin() + player.get_aim_direction() * 4.5
 	if held_body != null and not is_instance_valid(held_body):
 		release_held()
 	if held_body != null:
@@ -178,6 +187,25 @@ func _handle_primary() -> void:
 		else:
 			_flash_block("Troppo lontano / gia collegato")
 		return
+	if active_mode == ToolMode.PIPE:
+		if fluid_system == null:
+			return
+		if aimed_part == null or aimed_part.item_data == null or aimed_part.item_data.part_role != ItemData.PartRole.FLUID_TANK:
+			fluid_system.pending_part_id = -1
+			return
+		if fluid_system.pending_part_id <= 0:
+			fluid_system.pending_part_id = aimed_part.part_id
+			return
+		if fluid_system.pending_part_id == aimed_part.part_id:
+			fluid_system.pending_part_id = -1
+			return
+		var pipe_ok: bool = fluid_system.add_pipe(fluid_system.pending_part_id, aimed_part.part_id)
+		fluid_system.pending_part_id = -1
+		if pipe_ok:
+			_flash_block("Tubo collegato A->B")
+		else:
+			_flash_block("Troppo lontano / gia collegato")
+		return
 	if held_body != null:
 		release_held()
 		return
@@ -214,6 +242,20 @@ func _handle_secondary() -> void:
 		aimed_part.is_switch_on = not aimed_part.is_switch_on
 		aimed_part.apply_state_visuals()
 		return
+	if active_mode == ToolMode.PIPE and aimed_part != null and fluid_system != null:
+		if aimed_part.item_data != null and aimed_part.item_data.part_role == ItemData.PartRole.FLUID_TANK:
+			var removed: int = fluid_system.remove_pipes_for_part(aimed_part.part_id)
+			if removed > 0:
+				_flash_block("Tubi rimossi: %d" % removed)
+				return
+			if fluid_system.pour_from_tank(aimed_part.part_id):
+				_flash_block("Fluido versato")
+		return
+	if active_mode == ToolMode.GRAB and held_body == null and aimed_part != null and fluid_system != null:
+		if aimed_part.item_data != null and aimed_part.item_data.part_role == ItemData.PartRole.FLUID_TANK:
+			if fluid_system.pour_from_tank(aimed_part.part_id):
+				_flash_block("Fluido versato")
+			return
 	if active_mode == ToolMode.WIRE and aimed_part != null and wire_system != null:
 		wire_system.remove_wires_for_part(aimed_part.part_id)
 		return
@@ -338,6 +380,8 @@ func get_mode_label() -> String:
 			return "CHIODO"
 		ToolMode.WIRE:
 			return "CAVO (Slice 2)"
+		ToolMode.PIPE:
+			return "TUBO"
 		_:
 			return "PINZA"
 
@@ -357,6 +401,14 @@ func get_prompt_text() -> String:
 				pending_txt = " [A: %d]" % wire_system.pending_part_id
 			return "%s%s%s | [Sx/E] Collega A->B | [Dx/F] Interruttore/Togli cavi" % [aimed_part.get_display_title(), wsuffix, pending_txt]
 		return "[Sx/E] Collega A->B | [Dx/F] Interruttore/Togli cavi"
+	if active_mode == ToolMode.PIPE:
+		if aimed_body != null and aimed_part != null:
+			var psuffix: String = aimed_part.get_status_suffix()
+			var ppending: String = ""
+			if fluid_system != null and fluid_system.pending_part_id > 0:
+				ppending = " [A: %d]" % fluid_system.pending_part_id
+			return "%s%s%s | [Sx/E] Tubo A->B | [Dx/F] Togli tubi/Versa" % [aimed_part.get_display_title(), psuffix, ppending]
+		return "[Sx/E] Tubo A->B | [Dx/F] Togli tubi/Versa"
 	if aimed_body != null and aimed_part != null:
 		var suffix: String = aimed_part.get_status_suffix()
 		var extra: String = " (%d pz)" % aimed_body.part_count() if aimed_body.part_count() > 1 else ""
@@ -364,9 +416,12 @@ func get_prompt_text() -> String:
 		var switch_hint: String = ""
 		if aimed_part.item_data != null and aimed_part.item_data.part_role == ItemData.PartRole.SWITCH:
 			switch_hint = " | [Dx/F] Commuta"
+		var pour_hint: String = ""
+		if aimed_part.item_data != null and aimed_part.item_data.part_role == ItemData.PartRole.FLUID_TANK and fluid_system != null:
+			pour_hint = " | [Dx/F] Versa"
 		if aimed_body.is_any_part_anchored():
-			return "%s%s%s [Ancorato] | [G/Dx] Sblocca%s" % [aimed_part.get_display_title(), extra, suffix, switch_hint]
-		return "%s%s%s (%.0f kg) | [Sx/E] Afferra%s | [G] Ancora%s" % [aimed_part.get_display_title(), extra, suffix, aimed_body.mass, detach_hint, switch_hint]
+			return "%s%s%s [Ancorato] | [G/Dx] Sblocca%s%s" % [aimed_part.get_display_title(), extra, suffix, switch_hint, pour_hint]
+		return "%s%s%s (%.0f kg) | [Sx/E] Afferra%s | [G] Ancora%s%s" % [aimed_part.get_display_title(), extra, suffix, aimed_body.mass, detach_hint, switch_hint, pour_hint]
 	return ""
 
 

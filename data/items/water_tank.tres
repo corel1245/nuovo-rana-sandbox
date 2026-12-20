@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/item_data.gd" id="1_item"]
+[ext_resource type="Resource" path="res://data/fluids/water.tres" id="2_fluid"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"water_tank"
+display_name = "Serbatoio Acqua"
+part_role = 7
+shape_kind = 0
+size = Vector3(0.85, 1.05, 0.85)
+mass_kg = 16.0
+tank_capacity_l = 12.0
+default_fluid = ExtResource("2_fluid")
+friction = 0.65
+bounce = 0.05
+impact_damping = 0.0
+albedo_color = Color(0.28, 0.56, 0.78, 0.78)
+roughness = 0.35
+metallic = 0.1
+opacity = 0.72

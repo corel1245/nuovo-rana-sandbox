@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FluidDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/fluid_def.gd" id="1_fluid"]
+
+[resource]
+script = ExtResource("1_fluid")
+fluid_id = &"water"
+display_name = "Acqua"
+density = 1.0
+is_flammable = false
+conducts_electricity = true
+color = Color(0.22, 0.62, 0.96, 0.85)
+base_temp_c = 20.0
+boil_temp_c = 100.0
+cooling_power = 1.6
