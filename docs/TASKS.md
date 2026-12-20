@@ -37,10 +37,14 @@
 - **`PartUnit`**: cursore cilindrico interno colorato per livello e `get_status_suffix()` tipo `Acqua 9/12L`.
 - **Test puri**: `transfer_pair` (conservazione, drenaggio, niente miscele, media termica, limiti) e ghiaccio -32C senza sotto-shoot.
 
+## [NEXT] Miglioramento resa fluidi (priorita 1)
+- I globi `FluidBlob` rotolano come biglie: scegliere e applicare l'opzione (1) gocce viscose + coesione + squash/stretch, (2) gocce in volo + pozzanghere piatte a terra (consigliata 1+2), (3) Metaball/screen-space shader solo in `FluidRenderer`, (4) SPH compute (sconsigliata).
+- Nessuna modifica a `physics_layers.gd`, `assembly_graph.gd`, `snap_solver.gd`, `contraption_body.gd`, `player_controller.gd`, `world_registry.gd`.
+
 ## [NEXT] Mini-prova integrata *Andata != Ritorno* + rifinitura gameplay
-- Mini-prova integrata end-to-end *Andata != Ritorno* (colla, ghiaccio, ventola, serbatoi/tubi) prima di Slice 4.
+- Mini-prova integrata end-to-end *Andata != Ritorno* (colla, ghiaccio, ventola, serbatoi/tubi) prima di Slice 4, dopo il fix resa fluidi.
 - Rifinitura gameplay (controlli, prompt, tempi) prima di Slice 4.
-- Poi: Corde e Zaino RE4 senza adiacenze.
+- Poi: Corde e Zaino RE4 senza adiacenze, Regioni Anomale, Strutture Rinnovabili, Caos leggibile.
 
 ## [LATER] Slice 4+
 - Regioni Normali/Anomale.
